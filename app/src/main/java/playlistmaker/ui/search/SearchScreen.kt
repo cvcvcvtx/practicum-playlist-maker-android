@@ -42,6 +42,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,127 +67,20 @@ import playlistmaker.domain.model.Track
 import playlistmaker.ui.view_model.SearchState
 import playlistmaker.ui.view_model.SearchViewModel
 
-//
-//@Composable
-//fun SearchScreen(
-//    navigateToDetailScreen: (Track) -> Unit,
-//    navigateBack: () -> Unit
-//) {
-//    val searchViewModel: SearchViewModel = koinViewModel()
-//    val screenState by searchViewModel.searchScreenState.collectAsState()
-//    var text by remember { mutableStateOf("") }
-//    val focusRequester = remember { FocusRequester() }
-//    val focusManager = LocalFocusManager.current
-//
-//
-//
-//    Box(modifier = Modifier.fillMaxSize().background(Color.White)){
-//        Column(
-//            modifier = Modifier
-//                .fillMaxSize()
-//                .statusBarsPadding()
-//
-//        ) {
-//
-//
-//            Row(
-//                modifier = Modifier.statusBarsPadding().fillMaxWidth().height(56.dp).padding(4.dp),
-//                verticalAlignment = Alignment.CenterVertically
-//            ) {
-//
-//                IconButton(
-//                    onClick = { navigateBack() },
-//                    modifier = Modifier.padding(12.dp)
-//                ) {
-//                    Icon(
-//                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-//                        contentDescription = null
-//                    )
-//                }
-//
-//                Text(
-//                    text = stringResource(R.string.search_text),
-//                    color = Color.Black,
-//                    fontSize = 22.sp,
-//
-//
-//
-//                    )
-//
-//                Spacer(
-//                    modifier = Modifier.weight(1f)
-//                )
-//            }
-//
-//
-//            OutlinedTextField(
-//                modifier = Modifier
-//                    .padding(vertical = 8.dp, horizontal = 16.dp)
-//                    .fillMaxWidth()
-//                    .focusRequester(focusRequester),
-//                shape = RoundedCornerShape(8.dp),
-//                colors = TextFieldDefaults.colors(
-//                    focusedContainerColor = Color.LightGray,
-//                    unfocusedContainerColor = Color.LightGray
-//                ),
-//                value = text,
-//                onValueChange = { newText ->
-//                    text = newText
-//                },
-//                placeholder = {
-//                    Text(stringResource(R.string.search_tracks_placeholder), fontSize = 16.sp, color = Color.Gray)
-//                },
-//                leadingIcon = {
-//                    Icon(
-//                        modifier = Modifier.clickable {
-//                            if (text.isNotEmpty()) {
-//                                searchViewModel.searchTracks(text)
-//                                focusManager.clearFocus()
-//                            }
-//                        },
-//                        imageVector = Icons.Filled.Search,
-//                        tint = Color.Gray,
-//                        contentDescription = null
-//                    )
-//                },
-//                trailingIcon = {
-//                    if (text.isNotEmpty()) {
-//                        Icon(
-//                            modifier = Modifier.clickable {
-//                                text = ""
-//                                searchViewModel.clearSearch()
-//                            },
-//                            imageVector = Icons.Filled.Clear,
-//                            contentDescription = null
-//                        )
-//                    }
-//                },
-//                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-//                textStyle = TextStyle(color = Color.Gray, fontSize = 16.sp),
-//                singleLine = true,
-//            )
-//
-//            SearchResults(
-//                screenState = screenState,
-//                modifier = Modifier.padding(top = 16.dp),
-//                onTrackClick = navigateToDetailScreen // Передаём обновлённый параметр
-//            )
-//        }
-//    }
-//
-//}
+
 
 @Composable
 fun SearchScreen(
     modifier: Modifier,
     searchViewModel: SearchViewModel,
+    navigateToDetails: (Track) -> Unit,
     navigateBack: () -> Unit
 ) {
 
 
     val screenState by searchViewModel.searchScreenState.collectAsState()
     var historyList by remember { mutableStateOf<List<String>>(emptyList()) }
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     var isFocused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -258,7 +152,7 @@ fun SearchScreen(
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { focusState -> isFocused = focusState.isFocused },
-                shape = RoundedCornerShape(8.dp), // Скругление можно передать прямо сюда
+                shape = RoundedCornerShape(8.dp),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.LightGray,
                     unfocusedContainerColor = Color.LightGray,
@@ -350,7 +244,7 @@ fun SearchScreen(
                                 TrackListItem(
                                     track = tracks[index]
                                 ) {
-                                    //some func
+                                    navigateToDetails(tracks[index])
                                 }
                             }
                         }

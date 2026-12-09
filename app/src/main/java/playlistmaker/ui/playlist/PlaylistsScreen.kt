@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,11 +55,10 @@ fun PlaylistsScreen(
 ) {
     val playlists by playlistsViewModel.playlists.collectAsState(emptyList())
 
-    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
         ) {
             Row(
                 modifier = Modifier.statusBarsPadding().fillMaxWidth().height(56.dp).padding(4.dp),
@@ -94,7 +94,10 @@ fun PlaylistsScreen(
                     .fillMaxWidth()
                     .padding(top = 4.dp, start = 16.dp, end = 16.dp),
             ) {
-                LazyColumn(modifier = modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 96.dp)
+                ) {
                     items(playlists.size) { index ->
                         PlaylistListItem(playlist = playlists[index]) {
                             navigateToPlaylist(playlists[index].id.toLong())
@@ -115,7 +118,7 @@ fun PlaylistsScreen(
         ) {
             Icon(
                 imageVector = Icons.Filled.Add,
-                contentDescription = null
+                contentDescription = stringResource(R.string.new_playlist)
             )
         }
     }
@@ -142,8 +145,15 @@ fun PlaylistListItem(playlist: Playlist, onClick: () -> Unit) {
             horizontalAlignment = Alignment.Start
         ) {
             Text(playlist.name, fontSize = 16.sp)
-            val text = "${playlist.tracks.size} tracks"
-            Text(text, fontSize = 11.sp, color = Color.Gray)
+            Text(
+                text = pluralStringResource(
+                    R.plurals.tracks_count,
+                    playlist.tracks.size,
+                    playlist.tracks.size
+                ),
+                fontSize = 11.sp,
+                color = Color.Gray
+            )
         }
     }
 }

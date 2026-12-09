@@ -1,38 +1,32 @@
 package playlistmaker.ui.view_model
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
-import playlistmaker.data.database.DatabaseMock
-import playlistmaker.data.repository.PlaylistsRepositoryImpl
-import playlistmaker.data.repository.TracksRepositoryImpl
 import playlistmaker.domain.api.PlaylistsRepository
 import playlistmaker.domain.api.TracksRepository
 import playlistmaker.domain.model.Playlist
 import playlistmaker.domain.model.Track
 
-class PlaylistsViewModel() : ViewModel() {
-    private val database = DatabaseMock()
-    private val playlistsRepository: PlaylistsRepository = PlaylistsRepositoryImpl(database)
-    private val tracksRepository: TracksRepository = TracksRepositoryImpl(database)
+class PlaylistsViewModel(
+    private val playlistsRepository: PlaylistsRepository,
+    private val tracksRepository: TracksRepository,
+) : ViewModel() {
 
     val playlists: Flow<List<Playlist>> = flow {
         val collectedPlaylists = mutableListOf<Playlist>()
-        playlistsRepository.getAllPlaylists().collect { playlist ->
-            collectedPlaylists.addAll(playlist)
+        playlistsRepository.getAllPlaylists().collect { playlists ->
+            collectedPlaylists.clear()
+            collectedPlaylists.addAll(playlists)
             emit(collectedPlaylists.toList())
         }
     }
+
     val favoriteList: Flow<List<Track>> = tracksRepository.getFavoriteTracks()
 
-    fun createNewPlayList(namePlaylist: String, description: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            playlistsRepository.addNewPlaylist(namePlaylist, description, null)
-        }
+    suspend fun createNewPlayList(namePlaylist: String, description: String) {
+        playlistsRepository.addNewPlaylist(namePlaylist, description, null)
     }
 
     suspend fun addTrackToPlaylist(trackId: Long, playlistId: Long) {

@@ -15,5 +15,17 @@
     <string name="check_connection">Check connection</string>
     <string name="no_tracks_found">No tracks found</string>
     <string name="dark_theme">Dark theme</string>
+    <string name="back">Back</string>
+    <string name="duration">Duration</string>
+    <string name="favorites_empty">Your media library is empty</string>
+    <string name="new_playlist">New playlist</string>
+    <string name="playlist_name">Name</string>
+    <string name="playlist_description">Description</string>
+    <string name="create">Create</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="no_playlists">You don\'t have any playlists yet</string>
+    <string name="track_added_to_playlist">Track added to playlist</string>
+    <string name="add_to_favorites">Add to favourites</string>
+    <string name="remove_from_favorites">Remove from favourites</string>
 
 </resources>
