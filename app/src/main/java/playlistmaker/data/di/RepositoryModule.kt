@@ -2,6 +2,7 @@ package playlistmaker.data.di
 
 import org.koin.dsl.module
 import playlistmaker.data.NetworkClient
+import playlistmaker.data.database.DatabaseMock
 import playlistmaker.data.repository.TracksRepositoryImpl
 import playlistmaker.data.network.RetrofitNetworkClient
 import playlistmaker.data.repository.Storage
@@ -12,6 +13,6 @@ val repositoryModule = module {
         RetrofitNetworkClient()
     }
     single<TracksRepository> {
-        TracksRepositoryImpl(get(), Storage())
+        TracksRepositoryImpl(DatabaseMock())
     }
 }

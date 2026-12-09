@@ -10,8 +10,7 @@ import playlistmaker.ui.view_model.SearchViewModel
 import org.koin.core.context.GlobalContext.startKoin
 import org.koin.core.module.dsl.viewModel
 import playlistmaker.data.di.repositoryModule
-
-
+import playlistmaker.ui.view_model.PlaylistsViewModel
 
 
 class MyApplication : Application() {
@@ -22,6 +21,10 @@ class MyApplication : Application() {
                 viewModel {
                     SearchViewModel(get())
                 }
+                viewModel {
+                    PlaylistsViewModel()
+                }
+
             }
             modules(repositoryModule, viewModelModule)
         }
