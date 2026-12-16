@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.material3)
     implementation(libs.material)
 
     debugImplementation("androidx.compose.ui:ui-tooling")
@@ -57,6 +58,9 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.0")
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("androidx.activity:activity-ktx:1.10.1")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
 
 
     implementation(platform(libs.androidx.compose.bom))

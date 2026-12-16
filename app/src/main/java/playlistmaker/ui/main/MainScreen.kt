@@ -100,13 +100,13 @@ fun DrawMainScreen(
 
             MenuItem(painterResource(R.drawable.playlists), stringPlaylists,
                 onClick = {
-                    //navigateToPlaylists()
+                    navigateToPlaylists()
                 }
             )
 
             MenuItem(painterResource(R.drawable.favourite), stringFavourites,
                 onClick = {
-                    //navigateToFavourites()
+                    navigateToFavourites()
                 }
             )
 

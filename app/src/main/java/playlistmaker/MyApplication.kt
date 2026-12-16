@@ -1,18 +1,14 @@
 package playlistmaker
 
 import android.app.Application
-
-import org.koin.dsl.module
-import playlistmaker.ui.view_model.SearchViewModel
-
-
-
 import org.koin.core.context.GlobalContext.startKoin
 import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
 import playlistmaker.data.di.repositoryModule
-
-
-
+import playlistmaker.ui.view_model.DetailsViewModel
+import playlistmaker.ui.view_model.FavoritesViewModel
+import playlistmaker.ui.view_model.PlaylistsViewModel
+import playlistmaker.ui.view_model.SearchViewModel
 
 class MyApplication : Application() {
     override fun onCreate() {
@@ -22,9 +18,17 @@ class MyApplication : Application() {
                 viewModel {
                     SearchViewModel(get())
                 }
+                viewModel {
+                    PlaylistsViewModel(get(), get())
+                }
+                viewModel {
+                    DetailsViewModel(get(), get())
+                }
+                viewModel {
+                    FavoritesViewModel(get())
+                }
             }
             modules(repositoryModule, viewModelModule)
         }
     }
-
 }
