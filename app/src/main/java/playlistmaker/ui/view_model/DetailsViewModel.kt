@@ -34,9 +34,7 @@ class DetailsViewModel(
         currentTrack = track
         _isFavorite.value = track.favorite
         viewModelScope.launch(Dispatchers.IO) {
-            // В результатах поиска состояние «Избранное» может быть устаревшим —
-            // берём актуальное значение из хранилища.
-            val savedTrack = tracksRepository.getTrackByNameAndArtist(track).firstOrNull()
+            val savedTrack = tracksRepository.getTrackById(track.id).firstOrNull()
             if (savedTrack != null) {
                 _isFavorite.value = savedTrack.favorite
             }
@@ -55,6 +53,7 @@ class DetailsViewModel(
     fun addTrackToPlaylist(playlistId: Long) {
         val track = currentTrack ?: return
         viewModelScope.launch(Dispatchers.IO) {
+            tracksRepository.saveTrack(track)
             tracksRepository.addTrackToPlaylist(track.id, playlistId)
             refreshPlaylists()
         }

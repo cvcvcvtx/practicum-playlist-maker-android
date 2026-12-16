@@ -13,16 +13,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.google.gson.Gson
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 import playlistmaker.domain.model.Track
 import playlistmaker.ui.details.DetailsScreen
 import playlistmaker.ui.favorites.FavoritesScreen
 import playlistmaker.ui.main.DrawMainScreen
 import playlistmaker.ui.newplaylist.NewPlaylistScreen
+import playlistmaker.ui.playlist.PlaylistScreen
 import playlistmaker.ui.playlist.PlaylistsScreen
 import playlistmaker.ui.search.SearchScreen
 import playlistmaker.ui.settings.DrawSettingsScreen
 import playlistmaker.ui.view_model.DetailsViewModel
 import playlistmaker.ui.view_model.FavoritesViewModel
+import playlistmaker.ui.view_model.PlaylistViewModel
 import playlistmaker.ui.view_model.PlaylistsViewModel
 import playlistmaker.ui.view_model.SearchViewModel
 
@@ -31,6 +34,7 @@ enum class Routes(val route: String) {
     SEARCH("playlistmaker/ui/search"),
     SETTINGS("playlistmaker/ui/settings"),
     PLAYLISTS("playlistmaker/ui/playlist"),
+    PLAYLIST("playlistmaker/ui/playlist/{playlistId}"),
     FAVORITES("playlistmaker/ui/favorites"),
     NEW_PLAYLIST("playlistmaker/ui/new_playlist"),
     DETAILS("details/{trackJson}"),
@@ -89,7 +93,27 @@ fun PlaylistHost(
                 modifier = Modifier,
                 playlistsViewModel = playlistsViewModel,
                 addNewPlaylist = { navController.navigate(Routes.NEW_PLAYLIST.route) },
-                navigateToPlaylist = { },
+                navigateToPlaylist = { playlistId ->
+                    navController.navigate(
+                        Routes.PLAYLIST.route.replace("{playlistId}", playlistId.toString())
+                    )
+                },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Routes.PLAYLIST.route,
+            arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getLong("playlistId")
+                ?: return@composable
+            val playlistViewModel: PlaylistViewModel = koinViewModel {
+                parametersOf(playlistId)
+            }
+            PlaylistScreen(
+                playlistViewModel = playlistViewModel,
+                navigateToTrack = navigateToTrackDetails,
                 navigateBack = { navController.popBackStack() }
             )
         }

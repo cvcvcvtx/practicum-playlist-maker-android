@@ -7,6 +7,7 @@ import org.koin.dsl.module
 import playlistmaker.data.di.repositoryModule
 import playlistmaker.ui.view_model.DetailsViewModel
 import playlistmaker.ui.view_model.FavoritesViewModel
+import playlistmaker.ui.view_model.PlaylistViewModel
 import playlistmaker.ui.view_model.PlaylistsViewModel
 import playlistmaker.ui.view_model.SearchViewModel
 
@@ -26,6 +27,9 @@ class MyApplication : Application() {
                 }
                 viewModel {
                     FavoritesViewModel(get())
+                }
+                viewModel { params ->
+                    PlaylistViewModel(get(), params.get<Long>(0))
                 }
             }
             modules(repositoryModule, viewModelModule)

@@ -79,6 +79,10 @@ class DatabaseMock() {
         emit(tracks.find { it.trackName == track.trackName && it.artistName == track.artistName })
     }
 
+    fun getTrackById(trackId: Long): Flow<Track?> = flow {
+        emit(tracks.find { it.id == trackId })
+    }
+
     fun insertTrack(track: Track) {
         tracks.removeIf { it.id == track.id }
         tracks.add(track)

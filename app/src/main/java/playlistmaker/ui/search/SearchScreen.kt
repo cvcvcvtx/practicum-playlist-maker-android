@@ -1,9 +1,6 @@
 package playlistmaker.ui.search
 
-
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +25,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -47,27 +46,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.practicum.playlist_maker_android_dmitrikovvitaly.R
-import org.koin.androidx.compose.koinViewModel
 import playlistmaker.domain.model.Track
 import playlistmaker.ui.view_model.SearchState
 import playlistmaker.ui.view_model.SearchViewModel
-
-
 
 @Composable
 fun SearchScreen(
@@ -76,14 +73,12 @@ fun SearchScreen(
     navigateToDetails: (Track) -> Unit,
     navigateBack: () -> Unit
 ) {
-
-
     val screenState by searchViewModel.searchScreenState.collectAsState()
     var historyList by remember { mutableStateOf<List<String>>(emptyList()) }
     var text by rememberSaveable { mutableStateOf("") }
     var isFocused by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(text) {
         searchViewModel.updateQuery(text)
@@ -93,6 +88,12 @@ fun SearchScreen(
         when (screenState) {
             is SearchState.Success -> {
                 focusManager.clearFocus()
+                keyboardController?.hide()
+                historyList = searchViewModel.getHistoryList()
+            }
+            is SearchState.Fail -> {
+                focusManager.clearFocus()
+                keyboardController?.hide()
             }
             else -> Unit
         }
@@ -103,54 +104,49 @@ fun SearchScreen(
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .statusBarsPadding()
+            .background(Color.White)
     ) {
-
         Row(
-            modifier = Modifier.statusBarsPadding().fillMaxWidth().height(56.dp).padding(4.dp),
+            modifier = Modifier
+                .statusBarsPadding()
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             IconButton(
                 onClick = { navigateBack() },
                 modifier = Modifier.padding(12.dp)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null
+                    contentDescription = stringResource(R.string.back)
                 )
             }
 
             Text(
                 text = stringResource(R.string.search_text),
                 color = Color.Black,
-                fontSize = 22.sp,
-
-
-
-                )
+                fontSize = 22.sp
+            )
 
             Spacer(
                 modifier = Modifier.weight(1f)
             )
         }
 
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-
-
             TextField(
                 value = text,
                 onValueChange = { newText -> text = newText },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester)
                     .onFocusChanged { focusState -> isFocused = focusState.isFocused },
                 shape = RoundedCornerShape(8.dp),
                 colors = TextFieldDefaults.colors(
@@ -177,9 +173,11 @@ fun SearchScreen(
                             modifier = Modifier.clickable {
                                 text = ""
                                 searchViewModel.clearSearch()
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
                             },
                             imageVector = Icons.Filled.Clear,
-                            contentDescription = null
+                            contentDescription = stringResource(R.string.clear_search)
                         )
                     }
                 },
@@ -188,6 +186,7 @@ fun SearchScreen(
             )
 
             if (isFocused && text.isEmpty() && historyList.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
                 HistoryRequests(
                     historyList = historyList,
                     onClick = { word ->
@@ -195,56 +194,46 @@ fun SearchScreen(
                     }
                 )
             }
+        }
 
-            when (screenState) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when (val state = screenState) {
                 is SearchState.Initial -> {
-                    if (text.isEmpty()) {
-                        Box(
-                            modifier = modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            //Text(stringResource(R.string.search_text))
-                        }
-                    } else {
-                        Box(
-                            modifier = modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
-                        }
+                    if (text.isNotEmpty()) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center)
+                        )
                     }
                 }
 
                 is SearchState.Searching -> {
-                    Box(
-                        modifier = modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
                 }
 
                 is SearchState.Success -> {
-                    val tracks = (screenState as SearchState.Success).foundList
-                    if (tracks.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                stringResource(R.string.no_tracks_found),
-                                color = Color.Red
-                            )
-                        }
+                    if (state.foundList.isEmpty()) {
+                        InformerState(
+                            icon = Icons.Filled.Search,
+                            titleText = stringResource(R.string.no_tracks_found)
+                        )
                     } else {
-                        LazyColumn (
-
-                        ){
-                            items(tracks.size) { index ->
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(state.foundList.size) { index ->
                                 TrackListItem(
-                                    track = tracks[index]
+                                    track = state.foundList[index]
                                 ) {
-                                    navigateToDetails(tracks[index])
+                                    navigateToDetails(state.foundList[index])
                                 }
                             }
                         }
@@ -252,81 +241,26 @@ fun SearchScreen(
                 }
 
                 is SearchState.Fail -> {
-                    val error = (screenState as SearchState.Fail).error
-                    Box(
-                        modifier = modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                stringResource(R.string.check_connection),
-                                color = Color.Red
-                            )
-                            Text(
-                                error,
-                                color = Color.Red,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
+                    InformerState(
+                        icon = Icons.Filled.Warning,
+                        titleText = stringResource(R.string.server_error),
+                        subtitleText = stringResource(R.string.check_connection),
+                        buttonText = stringResource(R.string.refresh),
+                        onButtonClick = { searchViewModel.retryLastSearch() }
+                    )
                 }
             }
         }
     }
 }
-
-@Composable
-private fun SearchResults(
-    screenState: SearchState,
-    modifier: Modifier,
-    onTrackClick: (Track) -> Unit // Используем новое имя параметра
-) {
-    when (screenState) {
-        is SearchState.Initial -> {
-            // Ничего не показываем в начальном состоянии
-        }
-
-        is SearchState.Searching -> {
-            Box(
-                modifier = modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-
-        is SearchState.Success -> {
-            val tracks = screenState.foundList
-            if (tracks.isEmpty()) {
-                InformerState(stringResource(R.string.no_tracks_found))
-            } else {
-                LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    items(tracks.size) { index ->
-                        TrackListItem(
-                            track = tracks[index],
-                            onClick = { onTrackClick(tracks[index]) } // Вызываем навигацию по клику
-                        )
-                    }
-                }
-            }
-        }
-
-        is SearchState.Fail -> {
-            InformerState(
-                titleText = screenState.error, // Берём сообщение прямо из состояния
-                subtitleText = stringResource(R.string.check_connection) // Дополнительный текст из ресурсов
-            )
-        }
-    }
-}
-
-
-
 
 @Composable
 private fun InformerState(
+    icon: ImageVector,
     titleText: String,
     subtitleText: String? = null,
+    buttonText: String? = null,
+    onButtonClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -336,9 +270,18 @@ private fun InformerState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(120.dp),
+            tint = Color.Gray
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = titleText,
-            fontSize = 18.sp,
+            fontSize = 19.sp,
             color = Color.Black,
             textAlign = TextAlign.Center
         )
@@ -352,10 +295,25 @@ private fun InformerState(
                 textAlign = TextAlign.Center
             )
         }
+
+        if (buttonText != null && onButtonClick != null) {
+            Button(
+                onClick = onButtonClick,
+                modifier = Modifier.padding(top = 16.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF3772E7),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = buttonText,
+                    fontSize = 16.sp
+                )
+            }
+        }
     }
 }
-
-
 
 @Composable
 fun TrackListItem(
@@ -374,20 +332,35 @@ fun TrackListItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Image(
-            modifier = Modifier.size(64.dp),
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
-            contentDescription = "Трек ${track.trackName}"
+        AsyncImage(
+            model = track.image.ifBlank { null },
+            contentDescription = "Трек ${track.trackName}",
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(2.dp)),
+            placeholder = painterResource(id = android.R.drawable.ic_menu_gallery),
+            error = painterResource(id = android.R.drawable.ic_menu_gallery),
+            fallback = painterResource(id = android.R.drawable.ic_menu_gallery),
+            contentScale = ContentScale.Crop
         )
         Spacer(Modifier.size(8.dp))
         Column(
             modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.Start
         ) {
-            Text(track.trackName, fontWeight = FontWeight.Bold)
+            Text(
+                text = track.trackName,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
 
-            Row(){
-                Text(track.artistName)
+            Row() {
+                Text(
+                    text = track.artistName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Spacer(Modifier.size(16.dp))
                 Text(track.trackTime)
                 Spacer(Modifier.weight(1f))
@@ -402,8 +375,6 @@ fun TrackListItem(
     }
 }
 
-
-
 @Composable
 fun HistoryRequests(
     historyList: List<String>,
@@ -415,11 +386,6 @@ fun HistoryRequests(
             .heightIn(max = 200.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(Color.LightGray)
-//            .border(
-//                width = 1.dp,
-//                color = Color.Gray,
-//                shape = RoundedCornerShape(4.dp)
-//            )
     ) {
         items(historyList.size) { index ->
             Row(
