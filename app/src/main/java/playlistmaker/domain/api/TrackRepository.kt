@@ -8,7 +8,11 @@ interface TracksRepository {
 
     fun getTrackByNameAndArtist(track: Track): Flow<Track?>
 
+    fun getTrackById(trackId: Long): Flow<Track?>
+
     fun getFavoriteTracks(): Flow<List<Track>>
+
+    suspend fun saveTrack(track: Track)
 
     suspend fun addTrackToPlaylist(trackId: Long, playlistId: Long)
 

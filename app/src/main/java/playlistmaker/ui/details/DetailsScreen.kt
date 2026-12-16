@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.practicum.playlist_maker_android_dmitrikovvitaly.R
 import playlistmaker.domain.model.Playlist
 import playlistmaker.domain.model.Track
@@ -108,10 +110,14 @@ fun DetailsScreen(
                 .background(Color.LightGray),
             contentAlignment = Alignment.Center
         ) {
-            Image(
+            AsyncImage(
+                model = track.image.ifBlank { null },
+                contentDescription = track.trackName,
                 modifier = Modifier.fillMaxSize(),
-                painter = painterResource(id = android.R.drawable.ic_menu_gallery),
-                contentDescription = null
+                placeholder = painterResource(id = android.R.drawable.ic_menu_gallery),
+                error = painterResource(id = android.R.drawable.ic_menu_gallery),
+                fallback = painterResource(id = android.R.drawable.ic_menu_gallery),
+                contentScale = ContentScale.Crop
             )
         }
 
